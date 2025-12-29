@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>User CRUD</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    form {
+      margin-bottom: 30px;
+    }
+    input {
+      display: block;
+      margin-bottom: 10px;
+      padding: 8px;
+      width: 250px;
+    }
+    button {
+      padding: 8px 12px;
+    }
+    .user {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin-bottom: 15px;
+      width: 300px;
+    }
+    img {
+      max-width: 100px;
+      display: block;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>User CRUD</h2>
+
+<!-- Create User -->
+<form id="userForm">
+  <h3>Add User</h3>
+  <input type="text" id="name" placeholder="Name" required />
+  <input type="email" id="email" placeholder="Email" required />
+  <input type="file" id="image" />
+  <button type="submit">Save</button>
+</form>
+
+<hr />
+
+<!-- Users List -->
+<div id="users"></div>
+
+<script>
+  const API_URL = "https://could-a67h.onrender.com";// server URL
+  async function loadUsers() {
+    const res = await fetch(`${API_URL}/users`);
+    const users = await res.json();
+
+    const usersDiv = document.getElementById("users");
+    usersDiv.innerHTML = "";
+
+    users.forEach(user => {
+      const div = document.createElement("div");
+      div.className = "user";
+
+      div.innerHTML = `
+        <strong>${user.name}</strong><br>
+        ${user.email}<br>
+        ${user.image ? `<img src="${API_URL}/uploads/${user.image}" />` : ""}
+      `;
+
+      usersDiv.appendChild(div);
+    });
+  }
+
+  document.getElementById("userForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const formData = new FormData();
+    formData.append("name", document.getElementById("name").value);
+    formData.append("email", document.getElementById("email").value);
+
+    const image = document.getElementById("image").files[0];
+    if (image) formData.append("image", image);
+
+    await fetch(`${API_URL}/users`, {
+      method: "POST",
+      body: formData
+    });
+
+    e.target.reset();
+    loadUsers();
+  });
+
+  loadUsers();
+</script>
+
+</body>
+</html>
